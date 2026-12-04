@@ -1,91 +1,145 @@
 # Security protocols
 
-## Authentication and access tokens
+## Token flow diagram
 
-The authentication endpoints are `POST /api/auth/register` and `POST /api/auth/login`. They are publicly accessible so a user can create an account or obtain credentials. During registration, the application hashes the submitted password with BCrypt before persisting the user. During login, it looks up the account by email or user ID and verifies the submitted password against the stored hash. A successful login returns a signed JSON Web Token (JWT).
+[View the happy-path token flow](token_flow.svg) · [PlantUML source](token_flow.puml)
 
-The application uses signed JWT access tokens with the HS256 algorithm. The token contains:
+The diagram covers login, protected access, automatic credential rotation, and logout.
 
-- `iss` (issuer): `fitmaxxer-api`;
-- `sub` (subject): the authenticated user's ID;
-- `aud` (audience): `fitmaxxer-api`;
+## Authentication model
+
+The mobile client uses a 15-minute signed JWT access token and an opaque refresh token. Each successful login creates a separate, persisted device session. Refresh tokens have a **30-day sliding inactivity expiry**: successful renewal replaces both credentials and sets refresh expiry to 30 days after that renewal. There is no absolute session lifetime. A user who keeps renewing within this window can remain signed in indefinitely.
+
+Spring Security remains stateless for protected HTTP requests: it validates the bearer JWT rather than creating an HTTP session or looking up the refresh session for every API call. Refresh-session persistence exists specifically for renewal, logout, expiry, and replay detection.
+
+## Registration and passwords
+
+`POST /api/auth/register` accepts `email`, `password`, and `userId` and returns `201 Created`. `UserAuthService.registerUser` hashes the password with BCrypt, constructs the account through `UserFactory`, checks uniqueness, and saves it. Invalid or duplicate account values return `400 Bad Request`.
+
+BCrypt generates a salt and stores its salt and work factor within the hash. Login checks the submitted password with `PasswordEncoder.matches`; no password is decrypted. Raw passwords are never stored in refresh-session tables or token claims. The app automatically calls login after successful registration; registration itself does not create credentials.
+
+## Login and credential response
+
+`POST /api/auth/login` accepts `identifier` (email or user ID) and `password`. `UserAuthService.verifyCredentials` checks the account and password. `AuthSessionService.login` creates the session and issues credentials in one database transaction. Failed issuance rolls back session persistence. A wrong identifier or password returns `401 Unauthorized`.
+
+Login and refresh return this JSON shape, with `Cache-Control: no-store`:
+
+```json
+{
+  "token": "<signed access JWT>",
+  "type": "Bearer",
+  "refreshToken": "<opaque random refresh credential>",
+  "accessTokenExpiresAt": "<UTC timestamp>",
+  "refreshTokenExpiresAt": "<UTC timestamp>"
+}
+```
+
+The existing `token` and `type` fields retain their meaning. Each login creates an independent session, allowing multiple devices to remain signed in. The optional CLI continues using `UserAuthService.authenticate` to obtain an access token; it does not create mobile refresh sessions.
+
+## Access tokens and authorization
+
+`JwtTokenService` signs HS256 JWTs using the configured application clock and `JWT_SECRET`. Access claims are:
+
+- `iss` and `aud`: `fitmaxxer-api`;
+- `sub`: the authenticated user's stable ID;
 - `iat` and `exp`: issue and expiry times;
 - `token_use`: `access`.
 
-The configured access-token lifetime defaults to 15 minutes and can be changed with `app.jwt.access-token-lifetime`. Tokens are signed with the HMAC-SHA-256 key supplied by `app.jwt.secret`, which resolves from the `JWT_SECRET` environment variable. The key must contain at least 32 UTF-8 bytes. A single key is used to sign and verify tokens; the application refuses to start when the key is missing or too short.
+The client sends `Authorization: Bearer <token>` on protected requests. Spring Security validates the signature, issuer, audience, access-token type, subject, and timestamps using its configured JWT validators, including the framework's timestamp clock-skew allowance. Controllers derive ownership from the verified subject, rather than accepting a client-selected owner.
 
-For each protected request, the client sends the token in the HTTP `Authorization` header using the `Bearer` scheme. Spring Security verifies the signature, expiry, issuer, audience, token type, and subject before allowing the request through. The subject is exposed as the authenticated principal and is used by the profile controller to identify the user whose data is being accessed. A missing, malformed, expired, incorrectly signed, or invalid-claims token is rejected with HTTP 401.
+JWTs are signed, not encrypted. Claims must not contain passwords, refresh tokens, the signing secret, or sensitive profile information. Refresh credentials are never accepted as bearer JWTs.
 
-The security filter chain is stateless: the server does not create an HTTP session to remember a login. The client presents its access token with each protected request. Registration and login are permitted without authentication; `/api/profiles/**` and other unmatched routes require a valid authenticated request.
+`app.jwt.access-token-lifetime` defaults to `PT15M`. `JWT_SECRET`, supplied through `app.jwt.secret`, must contain at least 32 UTF-8 bytes. The server refuses to start without a sufficiently long key. Every instance using the same issuer must use the same signing key. A backend restart preserves sessions when its database and signing key are preserved. Replacing the signing key invalidates previously issued access tokens; existing refresh sessions can still obtain access tokens signed with the replacement key. Revoking those sessions requires a separate action.
 
-## Registration
+## Refresh persistence and aggregate ownership
 
-1. The client sends `POST /api/auth/register` with an email, password, and user ID.
-2. The security configuration allows this route without a token.
-3. `UserAuthService` hashes the password with BCrypt, asks `UserFactory` to construct and validate the user, checks that the email and user ID are unique, and saves the user.
-4. A successful registration returns `201 Created`. Duplicate or invalid values are translated to `400 Bad Request`.
+`RefreshSession` is the aggregate root. It owns a unidirectional collection of `RefreshCredential` entities; credentials do not hold a session object reference. The root controls consumption, replacement, revocation, and removal of expired credential history. `RefreshTokenHash` is an immutable value object. Factories construct fresh hashes, credentials, and sessions instead of modifying value objects.
 
-Registration does not authenticate the client. The client uses the login endpoint after registration to obtain an access token.
+| Table | Stored data |
+| --- | --- |
+| `auth_refresh_sessions` | Session ID, owner ID, creation time, current inactivity expiry, optional revocation time |
+| `auth_refresh_credentials` | Credential ID, owning session join column, unique SHA-256 hash, issue time, original expiry, optional consumption time |
 
-## Login and access-token issuance
+`RefreshTokenFactory` creates 32 cryptographically random bytes encoded as unpadded Base64URL. The raw credential is returned only to the client. The database stores its SHA-256 hash. Unlike human-chosen passwords, these credentials have sufficient random entropy for a fast cryptographic hash; BCrypt remains the password hashing mechanism. Expiry indexes support cleanup and the unique hash supports credential lookup.
 
-1. The client sends `POST /api/auth/login` with its identifier and password. Login is public so a client without a token can authenticate.
-2. `UserAuthService` finds the account and compares the supplied password against the stored BCrypt hash. The raw password is never put into the token.
-3. On success, `JwtTokenService` asks Spring Security's `JwtEncoder` to sign a JWT with HS256. The token contains:
-    - `sub`: the user's stable ID, used as the profile owner;
-    - `iss` and `aud`: the expected issuer and API audience;
-    - `iat` and `exp`: issue and expiry times, with a 15-minute lifetime;
-    - `token_use`: `access`.
-4. The login mapper returns the token as a bearer token in the response. Invalid credentials return `401 Unauthorized`.
+These are additive tables. The development database does not need to be dropped. The existing development `ddl-auto=update` configuration creates the mappings on startup.
 
-The JWT is signed, not encrypted. A holder can read its claims, so it must not contain a password, signing secret, or sensitive profile details.
+## Renewal and replay detection
 
-### Token exchange, step by step
+`POST /api/auth/refresh` accepts `{ "refreshToken": "<current refresh token>" }`. It does not require an access token and the client sends no Authorization header. Expired access tokens cannot be used in place of refresh credentials.
 
-1. **Client:** The Flutter app sends the identifier and password to `POST /api/auth/login` over HTTPS.
-2. **Server:** `UserAuthController` passes them to `UserAuthService`.
-3. **Server:** The service loads the account and asks BCrypt to compare the submitted password with the stored password hash.
-4. **Server:** After a match, the service asks `JwtTokenService` to issue an access token whose `sub` is that account's user ID. `JwtEncoder` signs the claims using the server's `JWT_SECRET`.
-5. **Server → Client:** The server returns the signed token in the JSON login response, with type `Bearer`. The signing secret is never sent to the client.
-6. **Client:** The app stores the token in platform secure storage, such as iOS Keychain or Android Keystore, and keeps using that same token until it expires. It does not generate or edit the token.
-7. **Client → Server:** For each protected request, the app sends the exact token it received in the `Authorization: Bearer ...` header, over HTTPS.
-8. **Server:** Spring Security verifies the signature and claims with `JwtDecoder`. It creates an authenticated principal from `sub`, then the controller passes that subject to the service as the profile owner.
-9. **Server → Client:** The server processes the owner's data and returns the normal endpoint response. A missing, altered, or expired token is rejected with `401 Unauthorized`.
+1. Hash the submitted credential, start an independent transaction, and look up its session ID.
+2. Acquire a short pessimistic write lock on that session row. Other device sessions remain independent. Read the current time after acquiring the lock.
+3. Reject unknown, expired, or revoked sessions and expired credentials.
+4. For an unused credential, mark it consumed, create a replacement credential, extend inactivity expiry by 30 days, and issue a new access JWT. Commit these changes together.
+5. If an unexpired consumed credential is reused, revoke the session and return a rejection outcome from the transaction. **Commit the revocation first, then throw the authentication error outside the transaction.** An outer caller's rollback must not undo replay revocation.
+6. Return `401 Unauthorized` for definitive credential rejection. Database or signing failures roll back the transaction; transient lock contention returns `409 Conflict` and does not consume a credential.
 
-The client and server do not negotiate or share the signing key. The server creates the token; the client receives and returns it unchanged. The server recognizes it because the signature verifies under the same server-side key. HTTPS protects the password and token while they travel across the network and lets the client verify it is talking to the real server. JWT signing protects the token's integrity after issuance; it does not replace HTTPS.
+`AuthSessionService` uses `TransactionTemplate` with `REQUIRES_NEW` to keep this boundary explicit. It is an application service, not an HTTP session manager. Session-row locks serialize competing renewals and logout on the same device session. They do not lock the whole database. If two requests submit the same refresh token, one may rotate it and the next detects reuse, revoking that session. The client prevents ordinary concurrent requests from producing duplicate renewals.
 
+Consumed credentials remain until their **original expiry**, so reuse can be detected after rotation. An already expired old credential is rejected without requiring retained history. There is no grace period or idempotent recovery for consumed credentials. If rotation commits but its response is lost, the client may need to sign in again: retrying the consumed credential revokes that session.
 
-## Where the implementation lives
- Let us assume US001:
+## Mobile storage and request coordination
 
-| Area                                                              | Implementation                                    |
-|-------------------------------------------------------------------|---------------------------------------------------|
-| Public registration and login routes                              | `UserAuthController` and `UserAuthService`        |
-| Stateless route authorization and bearer-token filter             | `SecurityConfig`                                  |
-| HMAC key, JWT encoder, and validation rules                       | `JwtConfiguration`                                |
-| 15-minute token claims and issuance                               | `JwtTokenService`                                 |
-| Owner ID from the verified token subject                          | `PersonalDataController`                          |
-| Existing-profile update/create and unique-ID persistence          | `PersonalDataService` and `UserProfileRepository` |
-| HTTP error-status mapping for invalid data and database conflicts | `GlobalExceptionHandler`                          |
-| Full flow diagrams                                                | `us008-SD.puml` and `us001-SD.puml`               |
+`SessionCredentials` represents the complete credential pair and expiry timestamps. `SecureTokenStore` serializes the pair into one JSON secure-storage value, `fitmaxxer.sessionCredentials`, using `flutter_secure_storage` and platform-protected storage (iOS Keychain and Android's secure storage implementation). The access token is also held in memory by `ApiClient`. Neither credential nor the password is stored in ordinary preferences or application logs.
 
-The build adds Spring Security's OAuth2 Resource Server and JOSE modules. The former validates bearer tokens on requests; JOSE supplies the standards-based JWT encoder/decoder implementation. Tests cover successful authentication, missing/modified/expired tokens, profile updates, and existing domain/service constraints.
+The previous `fitmaxxer.accessToken` entry is removed. An existing access-only installation requires one login to obtain its first refresh credential.
 
-## BCrypt password hashing
+`SessionProvider` coordinates renewal:
 
-Passwords are never stored as plaintext. The application uses Spring Security's `BCryptPasswordEncoder` to create a one-way password hash at registration. BCrypt generates a random salt for each encoded password and stores the salt and work-factor information as part of the resulting hash. Consequently, encoding the same password more than once produces different hash strings.
+- On startup, restore the pair. If access has expired but refresh is still valid, renew before loading the profile.
+- Before protected requests, ensure a locally unexpired access token is available. Access expiry alone does not clear the session. Renewal is driven by requests rather than a background expiry/logout timer.
+- Concurrent requests await the same in-flight renewal and then continue as separate requests. Store the replacement pair before sending subsequent protected requests.
+- If a protected request returns `401`, renew (or use a token already renewed by another request) and retry that request once. A second `401` ends the session; refresh requests cannot recursively trigger refresh.
+- Do not renew for `403`, server failures, or connection failures. Do not automatically retry a write whose response was lost to a timeout or connection failure.
+- A definitive refresh `401` or expired refresh credential clears the pair and opens the existing session-expired flow. Offline/transient renewal failure retains credentials and shows a retry/connection error.
+- Session-generation guards prevent a late response from restoring a logged-out session, overwriting a newer login, or retrying an old request under another account. Secure-storage writes and deletion are serialized so logout cannot be undone by an in-flight write.
 
-At login, the application does not decrypt the stored value. `PasswordEncoder.matches` uses the salt and parameters embedded in the stored hash to hash the submitted password for comparison. The password is accepted only when the computed result matches the stored BCrypt hash. BCrypt's configurable work factor makes each verification deliberately computationally expensive, which raises the cost of offline guessing if password hashes are exposed.
+Profile screens compare session identity rather than access-token strings, so normal credential rotation does not discard valid profile loads or saves. Existing loading, error, and onboarding flows remain in use; there is no new session-management screen.
 
-## Secret handling
+## Logout
 
-`JWT_SECRET` must be supplied through the process environment or a deployment secret manager. For local development, it can be loaded from an ignored `.env` file before starting the application, or set in the IDE run configuration. Spring Boot does not load a plain `.env` file automatically. Do not commit the secret, include it in source files, or log it. Every application instance that verifies tokens from the same issuer must use the same key. Replacing the key invalidates all tokens signed with the previous key.
+`POST /api/auth/logout` accepts `{ "refreshToken": "<refresh token>" }` without an access bearer token. It locks and revokes the matching session and returns `204 No Content`. Repeated logout of a revoked or unknown well-formed credential is harmless. A retained consumed credential can identify the same session for logout, including logout during an in-flight rotation.
 
-## User stories requiring authentication
+The mobile app invalidates late responses, clears the secure credential pair, clears its in-memory session, and attempts remote revocation. A secure-storage deletion failure is reported as a logout failure so the app does not silently claim the persisted session was removed. If offline, it stays signed out locally. Remote revocation is unconfirmed in that case; the server session remains subject to its inactivity expiry. Signing in again creates a new session.
 
-All User Stories that require the user to be logged in use this authentication and authorization mechanism. Their protected requests must include a valid bearer access token.
+Revocation prevents renewal. **An already issued access JWT remains usable until its timestamp validators reject it** (normally its 15-minute lifetime, with the framework's clock-skew allowance). There is no access-token blacklist or per-request refresh-session lookup. Logging out one device does not revoke other devices.
 
-## Current limits
+## Cleanup
 
-Access tokens last 15 minutes and there is no refresh-token or per-token revocation endpoint. Logging out on the client discards its copy, but a stolen token remains usable until expiry. The short lifetime limits that window; a future refresh-token design should use revocable, server-tracked tokens or a trusted identity provider.
+`RefreshSessionCleanupService.cleanup` runs hourly by default. It selects at most 100 candidate sessions per run, locks each in a separate short transaction, deletes expired sessions with their credentials, and removes expired credential history from active sessions. It preserves all unexpired consumed credentials needed for replay detection. A large backlog is processed over successive runs. Rotation also prunes expired history from the active session.
 
+Configuration:
+
+```properties
+app.jwt.access-token-lifetime=PT15M
+app.auth.refresh-inactivity=P30D
+app.auth.cleanup-delay=PT1H
+```
+
+## Transport, secrets, and logging
+
+Production traffic uses HTTPS to protect passwords and both bearer credentials in transit. Local mobile development can use its existing HTTP development configuration. Signing does not replace HTTPS. Refresh tokens belong in JSON request bodies, never URLs or query strings.
+
+Supply `JWT_SECRET` through the process environment or a secret manager. A local ignored `.env` may be loaded before startup; Spring Boot does not load it automatically. Never commit or log the secret. Device-specific API configuration remains in the ignored `development.local.json` file.
+
+`ApiActivityLoggingFilter` logs operation names, status, and duration for login, renewal, and logout without request bodies, response bodies, or Authorization headers. Credential data objects avoid generated string representations containing raw tokens. API errors use sanitized Problem Details.
+
+## Implementation and verification
+
+| Responsibility | Implementation |
+| --- | --- |
+| Public authentication endpoints and response mapping | `UserAuthController`, request DTOs, `UserAuthMapper`, `LoginResponseDTO` |
+| Password verification and optional CLI login | `UserAuthService` |
+| Session transaction boundaries and renewal outcomes | `AuthSessionService` |
+| Aggregate invariants and credential ownership | `RefreshSession`, `RefreshCredential`, `RefreshTokenHash` |
+| Random credentials and fresh domain objects | `RefreshTokenFactory`, `RefreshSessionFactory` |
+| Session lookup and row locking | `RefreshSessionRepository` |
+| Scheduled expiry cleanup | `RefreshSessionCleanupService`, `RefreshSessionConfiguration` |
+| JWT signing and validation | `JwtTokenService`, `JwtConfiguration`, `SecurityConfig` |
+| Sanitized HTTP errors and activity logging | `GlobalExceptionHandler`, `ApiActivityLoggingFilter` |
+| Client storage and automatic renewal | `SessionCredentials`, `SecureTokenStore`, `SessionProvider`, `AuthService`, `ApiClient` |
+
+Backend integration tests exercise real persistence, token responses and protected access, rotation, sliding expiry beyond 30 days, replay revocation committed independently of an outer rollback, device-specific/idempotent logout, issuance rollback, concurrent reuse, and cleanup. Flutter tests cover pair storage, restoration, shared renewal, retry limits, transient failures, offline logout, session races, and the existing application flows.
+
+This implements credential renewal for the first-party mobile client, not a full OAuth authorization server. Refresh rotation and replay handling follow the public-client guidance in [RFC 9700, section 4.14](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).

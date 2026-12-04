@@ -7,6 +7,7 @@ skinparam shadowing false
 actor "Flutter App" as Client
 participant "SecurityFilterChain" as SecurityChain
 participant "UserAuthController" as Controller
+participant "AuthSessionService" as Sessions
 participant "UserAuthService" as Service
 participant "PasswordEncoder\n(Spring Security / BCrypt)" as PasswordEncoder
 participant "UserFactory" as Factory
@@ -71,7 +72,9 @@ SecurityChain -> Controller : forward login request
 deactivate SecurityChain
 activate Controller
 
-Controller -> Service : authenticate(identifier, password)
+Controller -> Sessions : login(identifier, password)
+activate Sessions
+Sessions -> Service : verifyCredentials(identifier, password)
 activate Service
 Service -> Repo : findByIdentifier(identifier)
 activate Repo
@@ -83,7 +86,16 @@ activate PasswordEncoder
 PasswordEncoder --> Service : credentials match
 deactivate PasswordEncoder
 
-Service -> TokenService : issueAccessToken(userID)
+Service --> Sessions : verified UserId
+deactivate Service
+
+note over Sessions,Repo
+  Factories create a refresh session and its credential.
+  Persist the session and refresh-token hash atomically
+  with access-token issuance (see token_flow.puml).
+end note
+
+Sessions -> TokenService : issueAccessCredentials(userID)
 activate TokenService
 TokenService -> JwtEncoder : sign HS256 access token
 activate JwtEncoder
@@ -96,21 +108,21 @@ note right of JwtEncoder
 end note
 JwtEncoder --> TokenService : signed JWT
 deactivate JwtEncoder
-TokenService --> Service : token string
+TokenService --> Sessions : access JWT and expiry
 deactivate TokenService
 
-Service --> Controller : token string
-Controller -> Mapper : toDTO(token)
+Sessions --> Controller : SessionCredentials
+Controller -> Mapper : toDTO(credentials)
 activate Mapper
-Mapper -> DTO : create response\n(token, type = Bearer)
+Mapper -> DTO : create response\n(token, type = Bearer, refreshToken, expiry timestamps)
 activate DTO
 DTO --> Mapper : login response DTO
 deactivate DTO
 Mapper --> Controller : login response DTO
 deactivate Mapper
-Controller --> Client : 200 OK\n(token, type)
+Controller --> Client : 200 OK\n(token, type, refreshToken, expiry timestamps)
 
-deactivate Service
+deactivate Sessions
 deactivate Controller
 deactivate Client
 @enduml

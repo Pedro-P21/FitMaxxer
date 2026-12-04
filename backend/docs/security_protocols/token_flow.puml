@@ -1,0 +1,55 @@
+@startuml Token_Flow
+title Authentication token flow (happy path)
+autonumber
+skinparam monochrome true
+skinparam shadowing false
+
+participant "Flutter App" as App
+participant "REST API" as API
+database "Database" as DB
+
+== Login ==
+App -> API : POST /api/auth/login\n(identifier, password)
+API -> DB : Load account
+DB --> API : Account and password hash
+API -> API : Verify password and issue access JWT\nCreate refresh session and random refresh token
+API -> DB : Save session and refresh-token hash; commit
+API --> App : Access JWT + refresh token + expiry timestamps
+App -> App : Save complete credential pair in secure storage
+
+note over App,API
+  Access JWT: 15 minutes.
+  Refresh token: 30 days since login or last successful renewal.
+  Each login creates a separate device session.
+end note
+
+== Protected request ==
+App -> API : API request\nAuthorization: Bearer <access JWT>
+API -> API : Validate JWT signature and claims
+API --> App : Requested result
+
+== Access expires: renew before the next request ==
+App -> App : Detect expired access JWT\nConcurrent requests share one renewal
+App -> API : POST /api/auth/refresh\n(refresh token; no Authorization header)
+API -> DB : Find credential by hash and lock its session
+DB --> API : Session and credential history
+API -> API : Validate session and unused credential\nConsume old credential and create replacement pair
+API -> DB : Save replacement hash and extend expiry by 30 days\nCommit and release session lock
+API --> App : New access JWT + new refresh token + expiry timestamps
+App -> App : Replace complete pair in secure storage
+App -> API : Continue protected request\nAuthorization: Bearer <new access JWT>
+API -> API : Validate JWT signature and claims
+API --> App : Requested result
+
+== Logout ==
+App -> App : Keep refresh token temporarily for logout\nClear saved credentials and local session
+App -> API : POST /api/auth/logout\n(refresh token; no Authorization header)
+API -> DB : Lock session, revoke it, and commit
+API --> App : 204 No Content
+
+note over API,DB
+  Only refresh-token hashes are persisted.
+  Revocation prevents renewal; an issued access JWT
+  remains valid until its timestamp validation rejects it.
+end note
+@enduml
