@@ -13,6 +13,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
@@ -26,7 +27,7 @@ class JwtTokenServiceTest {
     void shouldIssueSignedAccessTokenWithExpectedClaimsAndLifetime() {
         SecretKey key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         JwtEncoder encoder = new NimbusJwtEncoder(new ImmutableSecret<SecurityContext>(key));
-        JwtTokenService service = new JwtTokenService(encoder, Duration.ofMinutes(15));
+        JwtTokenService service = new JwtTokenService(encoder, Duration.ofMinutes(15), Clock.systemUTC());
         JwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key)
                 .macAlgorithm(org.springframework.security.oauth2.jose.jws.MacAlgorithm.HS256)
                 .build();
@@ -48,7 +49,7 @@ class JwtTokenServiceTest {
     void shouldRejectBlankUserId() {
         SecretKey key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         JwtEncoder encoder = new NimbusJwtEncoder(new ImmutableSecret<SecurityContext>(key));
-        JwtTokenService service = new JwtTokenService(encoder, Duration.ofMinutes(15));
+        JwtTokenService service = new JwtTokenService(encoder, Duration.ofMinutes(15), Clock.systemUTC());
 
         assertThrows(IllegalArgumentException.class, () -> service.issueAccessToken(" "));
     }
@@ -58,7 +59,7 @@ class JwtTokenServiceTest {
         SecretKey key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         JwtEncoder encoder = new NimbusJwtEncoder(new ImmutableSecret<SecurityContext>(key));
 
-        assertThrows(IllegalArgumentException.class, () -> new JwtTokenService(encoder, Duration.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> new JwtTokenService(encoder, Duration.ofSeconds(-1)));
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenService(encoder, Duration.ZERO, Clock.systemUTC()));
+        assertThrows(IllegalArgumentException.class, () -> new JwtTokenService(encoder, Duration.ofSeconds(-1), Clock.systemUTC()));
     }
 }

@@ -131,7 +131,7 @@ class _ProfileEditViewState extends State<ProfileEditView> {
         if (_goal == 'CUSTOM') 'calorieTarget': widget.profile.calories,
       });
     }
-    final token = widget.session.api.token;
+    final generation = widget.session.api.sessionVersion;
     setState(() {
       _busy = true;
       _error = null;
@@ -142,7 +142,7 @@ class _ProfileEditViewState extends State<ProfileEditView> {
         changes,
       );
       if (!mounted ||
-          token != widget.session.api.token ||
+          generation != widget.session.api.sessionVersion ||
           widget.session.stage != SessionStage.ready) {
         return;
       }

@@ -26,7 +26,7 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+class _MyAppState extends State<MyApp> {
   late final SessionProvider _session;
   String _signedOutScreen = 'welcome';
   final _navigator = GlobalKey<NavigatorState>();
@@ -53,18 +53,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         widget.session ??
         SessionProvider(api: ApiClient(), store: SecureTokenStore());
     _session.addListener(_sessionChanged);
-    WidgetsBinding.instance.addObserver(this);
     unawaited(_session.restore());
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _session.checkExpiry();
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _session.removeListener(_sessionChanged);
     if (widget.session == null) {
       _session.dispose();

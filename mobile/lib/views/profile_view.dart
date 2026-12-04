@@ -37,14 +37,14 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Future<void> _load() async {
-    final token = widget.session.api.token;
+    final generation = widget.session.api.sessionVersion;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final profile = await widget.session.profiles.getProfile();
-      if (!mounted || token != widget.session.api.token) return;
+      if (!mounted || generation != widget.session.api.sessionVersion) return;
       if (profile == null) {
         throw const ApiException('No nutritional profile found.');
       }

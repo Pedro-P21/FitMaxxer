@@ -9,7 +9,8 @@ import 'package:mobile/providers/session_provider.dart';
 import 'package:mobile/services/api_client.dart';
 import 'package:mobile/views/onboarding_view.dart';
 
-import 'session_provider_test.dart' show MemoryTokenStore, token, savedProfile;
+import 'session_provider_test.dart'
+    show MemoryTokenStore, token, savedProfile, credentialsJson;
 
 void main() {
   testWidgets('Welcome opens register; invalid registration makes no request', (
@@ -57,7 +58,7 @@ void main() {
         client: MockClient((r) async {
           if (r.url.path.endsWith('register')) return http.Response('', 201);
           if (r.url.path.endsWith('login')) {
-            return http.Response(jsonEncode({'token': token()}), 200);
+            return http.Response(jsonEncode(credentialsJson(token())), 200);
           }
           if (r.url.path == '/api/profiles') return http.Response('{}', 404);
           if (r.url.path.endsWith('personal-data')) {
@@ -172,7 +173,7 @@ void main() {
     tester,
   ) async {
     final api = ApiClient(
-      client: MockClient((r) async => http.Response('{}', 500)),
+      client: MockClient((r) async => http.Response('{}', 401)),
     );
     final session = SessionProvider(
       api: api,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/models/goal_option.dart';
+import 'package:mobile/models/session_credentials.dart';
 import 'package:mobile/providers/session_provider.dart';
 import 'package:mobile/services/api_client.dart';
 import 'package:mobile/services/token_store.dart';
@@ -12,19 +13,36 @@ import 'package:mobile/services/token_store.dart';
 String token({bool expired = false}) =>
     'header.${base64Url.encode(utf8.encode(jsonEncode({'exp': DateTime.now().add(Duration(minutes: expired ? -1 : 15)).millisecondsSinceEpoch ~/ 1000})))}.signature';
 
+Map<String, dynamic> credentialsJson(
+  String jwt, {
+  String refresh = 'refresh-token',
+}) => {
+  'token': jwt,
+  'refreshToken': refresh,
+  'accessTokenExpiresAt': SessionProvider.expiryOf(jwt)!.toIso8601String(),
+  'refreshTokenExpiresAt': DateTime.now()
+      .add(const Duration(days: 30))
+      .toUtc()
+      .toIso8601String(),
+};
+
 class MemoryTokenStore implements TokenStore {
-  MemoryTokenStore([this.value]);
-  String? value;
+  MemoryTokenStore([String? token])
+    : credentials = token == null
+          ? null
+          : SessionCredentials.fromJson(credentialsJson(token));
+  SessionCredentials? credentials;
+  String? get value => credentials?.token;
   @override
-  Future<String?> read() async => value;
+  Future<SessionCredentials?> read() async => credentials;
   @override
-  Future<void> write(String token) async {
-    value = token;
+  Future<void> write(SessionCredentials value) async {
+    credentials = value;
   }
 
   @override
   Future<void> clear() async {
-    value = null;
+    credentials = null;
   }
 }
 
@@ -92,7 +110,7 @@ void main() {
         return http.Response('', 201);
       }
       if (request.url.path.endsWith('login')) {
-        return http.Response(jsonEncode({'token': jwt}), 200);
+        return http.Response(jsonEncode(credentialsJson(jwt)), 200);
       }
       expect(request.headers['Authorization'], 'Bearer $jwt');
       return http.Response('{"detail":"Profile not found"}', 404);
@@ -116,12 +134,12 @@ void main() {
     expect(session.stage, SessionStage.ready);
     expect(session.profile!.calories, 2300);
   });
-  test('expired saved token is cleared without making requests', () async {
+  test('expired access token with rejected refresh requires login', () async {
     final store = MemoryTokenStore(token(expired: true));
-    final session = sessionFor(
-      (_) => throw StateError('Should not request'),
-      store,
-    );
+    final session = sessionFor((r) {
+      expect(r.url.path, '/api/auth/refresh');
+      return http.Response('{}', 401);
+    }, store);
     await session.restore();
     expect(session.stage, SessionStage.expired);
     expect(store.value, isNull);

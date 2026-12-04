@@ -33,9 +33,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
-    @ExceptionHandler({DailyLogWriteConflictException.class, PessimisticLockingFailureException.class, QueryTimeoutException.class})
+    @ExceptionHandler(DailyLogWriteConflictException.class)
     public ProblemDetail handleDailyLogContention(RuntimeException exception, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "The daily log is being updated by another request. Please try again.", request);
+    }
+
+    @ExceptionHandler({PessimisticLockingFailureException.class, QueryTimeoutException.class})
+    public ProblemDetail handleWriteContention(RuntimeException exception, HttpServletRequest request) {
+        return problem(HttpStatus.CONFLICT, "Another request is updating this resource. Please try again.", request);
     }
 
     @ExceptionHandler(NutritionalProfileRequiredException.class)

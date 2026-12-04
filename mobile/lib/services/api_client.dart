@@ -28,6 +28,8 @@ class ApiClient {
   String baseUrl;
   String? token;
   Future<void> Function()? onUnauthorized;
+  Future<String> Function({bool force})? ensureAccessToken;
+  int sessionVersion = 0;
 
   Future<Map<String, dynamic>> request(
     String method,
@@ -35,6 +37,40 @@ class ApiClient {
     Map<String, dynamic>? body,
     bool authenticated = true,
   }) async {
+    final version = sessionVersion;
+    if (authenticated) await ensureAccessToken?.call(force: false);
+    void checkSession() {
+      if (authenticated && sessionVersion != version) {
+        throw const ApiException('The session changed. Please try again.');
+      }
+    }
+
+    checkSession();
+    return _send(
+      method,
+      path,
+      body: body,
+      authenticated: authenticated,
+      version: version,
+      retry: true,
+    );
+  }
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    required bool authenticated,
+    required int version,
+    required bool retry,
+  }) async {
+    void checkSession() {
+      if (authenticated && sessionVersion != version) {
+        throw const ApiException('The session changed. Please try again.');
+      }
+    }
+
+    checkSession();
     final sentToken = authenticated ? token : null;
     if (authenticated && sentToken == null) {
       throw const ApiException('Please log in again.', status: 401);
@@ -50,10 +86,23 @@ class ApiClient {
       final response = await (() async => http.Response.fromStream(
         await _client.send(request),
       ))().timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401 &&
-          sentToken != null &&
-          token == sentToken) {
-        await onUnauthorized?.call();
+      checkSession();
+      if (response.statusCode == 401 && sentToken != null) {
+        if (retry && ensureAccessToken != null) {
+          // A concurrent request may already have renewed the rejected token.
+          if (token == sentToken) await ensureAccessToken!.call(force: true);
+          checkSession();
+          return await _send(
+            method,
+            path,
+            body: body,
+            authenticated: authenticated,
+            version: version,
+            retry: false,
+          );
+        }
+        if (token == sentToken) await onUnauthorized?.call();
+        throw const ApiException('Please log in again.', status: 401);
       }
       Map<String, dynamic> data = {};
       if (response.body.isNotEmpty) {

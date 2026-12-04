@@ -41,6 +41,7 @@ class ApiProblemResponseTest {
     @Autowired AccessDeniedHandler apiAccessDeniedHandler;
     @MockitoBean ViewUserNutritionalProfileService profiles;
     @MockitoBean UserAuthService auth;
+    @MockitoBean com.pedropacheco.nutrition.backend.userAuth.service.AuthSessionService sessions;
 
     @Test
     void activityLoggingIncludesSecurityRejectionsAndSuccessfulRequests(CapturedOutput output) throws Exception {
@@ -96,7 +97,7 @@ class ApiProblemResponseTest {
                 .andExpect(jsonPath("$.title").value("Not Found"))
                 .andExpect(jsonPath("$.detail").value("No nutritional profile found. Create your profile first."))
                 .andExpect(jsonPath("$.instance").value("/api/profiles"));
-        when(auth.authenticate("owner", "wrong")).thenThrow(new BadCredentialsException("internal credentials detail"));
+        when(sessions.login("owner", "wrong")).thenThrow(new BadCredentialsException("internal credentials detail"));
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"identifier\":\"owner\",\"password\":\"wrong\"}"))
                 .andExpect(status().isUnauthorized())

@@ -1,4 +1,5 @@
 import 'api_client.dart';
+import '../models/session_credentials.dart';
 
 class AuthService {
   AuthService(this.api);
@@ -16,13 +17,32 @@ class AuthService {
     );
   }
 
-  Future<String> login(String identifier, String password) async {
+  Future<SessionCredentials> login(String identifier, String password) async {
     final data = await api.request(
       'POST',
       '/api/auth/login',
       authenticated: false,
       body: {'identifier': identifier.trim(), 'password': password},
     );
-    return data['token'] as String;
+    return SessionCredentials.fromJson(data);
+  }
+
+  Future<SessionCredentials> refresh(String refreshToken) async {
+    final data = await api.request(
+      'POST',
+      '/api/auth/refresh',
+      authenticated: false,
+      body: {'refreshToken': refreshToken},
+    );
+    return SessionCredentials.fromJson(data);
+  }
+
+  Future<void> logout(String refreshToken) async {
+    await api.request(
+      'POST',
+      '/api/auth/logout',
+      authenticated: false,
+      body: {'refreshToken': refreshToken},
+    );
   }
 }

@@ -26,6 +26,8 @@ public class ApiActivityLoggingFilter extends OncePerRequestFilter {
             action("GET", "/api/health", "Check API health"),
             action("POST", "/api/auth/register", "Register account"),
             action("POST", "/api/auth/login", "Login"),
+            action("POST", "/api/auth/refresh", "Renew session"),
+            action("POST", "/api/auth/logout", "Logout"),
             action("GET", "/api/profiles", "View nutritional profile"),
             action("POST", "/api/profiles/personal-data", "Save personal data and calculate targets"),
             action("PUT", "/api/profiles", "Edit nutritional profile"),

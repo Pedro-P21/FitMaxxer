@@ -1,10 +1,9 @@
 package com.pedropacheco.nutrition.backend.userAuth.controller;
 
-import com.pedropacheco.nutrition.backend.userAuth.dto.LoginRequestDTO;
-import com.pedropacheco.nutrition.backend.userAuth.dto.LoginResponseDTO;
-import com.pedropacheco.nutrition.backend.userAuth.dto.RegisterRequestDTO;
-import com.pedropacheco.nutrition.backend.userAuth.dto.UserAuthMapper;
+import com.pedropacheco.nutrition.backend.userAuth.dto.*;
+import com.pedropacheco.nutrition.backend.userAuth.service.AuthSessionService;
 import com.pedropacheco.nutrition.backend.userAuth.service.UserAuthService;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,34 +11,37 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 public class UserAuthController {
-
     private final UserAuthService authService;
-    private final UserAuthMapper loginMapper;
+    private final AuthSessionService sessions;
+    private final UserAuthMapper mapper;
 
-    public UserAuthController(UserAuthService authService, UserAuthMapper loginMapper) {
+    public UserAuthController(UserAuthService authService, UserAuthMapper mapper, AuthSessionService sessions) {
         this.authService = authService;
-        this.loginMapper = loginMapper;
+        this.mapper = mapper;
+        this.sessions = sessions;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Void> registerUser(@RequestBody RegisterRequestDTO requestDTO) {
-        authService.registerUser(
-                requestDTO.getEmail(),
-                requestDTO.getPassword(),
-                requestDTO.getUserId()
-        );
+    public ResponseEntity<Void> registerUser(@RequestBody RegisterRequestDTO request) {
+        authService.registerUser(request.getEmail(), request.getPassword(), request.getUserId());
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO requestDTO) {
-        String token = authService.authenticate(
-                requestDTO.getIdentifier(),
-                requestDTO.getPassword()
-        );
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request) {
+        var credentials = sessions.login(request.getIdentifier(), request.getPassword());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(mapper.toDTO(credentials));
+    }
 
-        LoginResponseDTO responseDTO = loginMapper.toDTO(token);
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponseDTO> refresh(@RequestBody RefreshRequestDTO request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(mapper.toDTO(sessions.refresh(request.refreshToken())));
+    }
 
-        return ResponseEntity.ok(responseDTO);
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestBody LogoutRequestDTO request) {
+        sessions.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 }

@@ -32,6 +32,9 @@ class UserAuthControllerTest {
     private UserAuthService userAuthService;
 
     @MockitoBean
+    private com.pedropacheco.nutrition.backend.userAuth.service.AuthSessionService sessions;
+
+    @MockitoBean
     private UserAuthMapper userAuthMapper;
 
     @MockitoBean
@@ -52,12 +55,13 @@ class UserAuthControllerTest {
     @Test
     void shouldReturnTokenWhenLoginIsSuccessful() throws Exception {
         LoginRequestDTO request = new LoginRequestDTO("test@example.com", "Password123!");
-        LoginResponseDTO mockResponse = new LoginResponseDTO("mock-jwt-token-for-user123");
 
-        when(userAuthService.authenticate(anyString(), anyString()))
-                .thenReturn("mock-jwt-token-for-user123");
+        var credentials = new com.pedropacheco.nutrition.backend.userAuth.service.SessionCredentials(
+                "mock-jwt-token-for-user123", "refresh", java.time.Instant.now(), java.time.Instant.now());
+        LoginResponseDTO mockResponse = new LoginResponseDTO(credentials);
+        when(sessions.login(anyString(), anyString())).thenReturn(credentials);
 
-        when(userAuthMapper.toDTO(anyString()))
+        when(userAuthMapper.toDTO(any(com.pedropacheco.nutrition.backend.userAuth.service.SessionCredentials.class)))
                 .thenReturn(mockResponse);
 
         mockMvc.perform(post("/api/auth/login")
@@ -71,7 +75,7 @@ class UserAuthControllerTest {
     void shouldReturnUnauthorizedWhenCredentialsAreInvalid() throws Exception {
         LoginRequestDTO request = new LoginRequestDTO("test@example.com", "WrongPassword!");
 
-        when(userAuthService.authenticate(any(), any()))
+        when(sessions.login(any(), any()))
                 .thenThrow(new BadCredentialsException("Invalid credentials."));
 
         mockMvc.perform(post("/api/auth/login")

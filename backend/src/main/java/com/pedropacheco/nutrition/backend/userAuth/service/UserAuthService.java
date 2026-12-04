@@ -2,6 +2,7 @@ package com.pedropacheco.nutrition.backend.userAuth.service;
 
 
 import com.pedropacheco.nutrition.backend.userAuth.domain.User;
+import com.pedropacheco.nutrition.backend.userAuth.domain.UserId;
 import com.pedropacheco.nutrition.backend.userAuth.factory.UserFactory;
 import com.pedropacheco.nutrition.backend.userAuth.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -43,6 +44,10 @@ public class UserAuthService {
     }
 
     public String authenticate(String identifier, String rawPassword) {
+        return jwtTokenService.issueAccessToken(verifyCredentials(identifier, rawPassword).getValue());
+    }
+
+    public UserId verifyCredentials(String identifier, String rawPassword) {
         User user = userRepository.findByIdentifier(identifier)
                 .orElseThrow(() -> new BadCredentialsException("Invalid credentials."));
 
@@ -52,6 +57,6 @@ public class UserAuthService {
             throw new BadCredentialsException("Invalid credentials.");
         }
 
-        return jwtTokenService.issueAccessToken(user.getUserId().getValue());
+        return user.getUserId();
     }
 }

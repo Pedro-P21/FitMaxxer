@@ -8,6 +8,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -18,26 +19,34 @@ public class JwtTokenService {
     public static final String ISSUER = "fitmaxxer-api";
     public static final String AUDIENCE = "fitmaxxer-api";
 
+    private final Clock clock;
     private final JwtEncoder jwtEncoder;
     private final Duration accessTokenLifetime;
 
     public JwtTokenService(
             JwtEncoder jwtEncoder,
-            @Value("${app.jwt.access-token-lifetime:PT15M}") Duration accessTokenLifetime
+            @Value("${app.jwt.access-token-lifetime:PT15M}") Duration accessTokenLifetime, Clock clock
     ) {
         if (accessTokenLifetime.isZero() || accessTokenLifetime.isNegative()) {
             throw new IllegalArgumentException("JWT access token lifetime must be positive.");
         }
+        this.clock = clock;
         this.jwtEncoder = jwtEncoder;
         this.accessTokenLifetime = accessTokenLifetime;
     }
 
-    public String issueAccessToken(String userId) {
+    public String issueAccessToken(String userId) { return issueAccessCredentials(userId).token(); }
+
+    public record AccessCredentials(String token, Instant expiresAt) {
+        @Override public String toString() { return "AccessCredentials[redacted]"; }
+    }
+
+    public AccessCredentials issueAccessCredentials(String userId) {
         if (userId == null || userId.isBlank()) {
             throw new IllegalArgumentException("User ID cannot be blank when issuing an access token.");
         }
 
-        Instant issuedAt = Instant.now();
+        Instant issuedAt = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(ISSUER)
                 .subject(userId)
@@ -48,6 +57,6 @@ public class JwtTokenService {
                 .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return new AccessCredentials(jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue(), claims.getExpiresAt());
     }
 }
