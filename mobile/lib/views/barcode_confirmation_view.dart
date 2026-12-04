@@ -127,7 +127,11 @@ class _BarcodeConfirmationViewState extends State<BarcodeConfirmationView> {
         if (_error != null)
           Text(
             _error!,
-            style: AppTheme.textStyle(13, color: AppColors.destructive),
+            style: AppTheme.textStyle(
+              context,
+              13,
+              color: AppColors.of(context).destructive,
+            ),
           ),
       ],
     ),

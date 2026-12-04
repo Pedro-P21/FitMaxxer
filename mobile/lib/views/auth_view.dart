@@ -150,7 +150,11 @@ class _AuthViewState extends State<AuthView> {
           if (registering)
             Text(
               'Use at least 8 characters for your password.',
-              style: AppTheme.textStyle(12, color: AppColors.muted),
+              style: AppTheme.textStyle(
+                context,
+                12,
+                color: AppColors.of(context).muted,
+              ),
             ),
           if (registering && _invalid)
             const AppFeedbackCard(
@@ -177,7 +181,11 @@ class _AuthViewState extends State<AuthView> {
           if (registering)
             Text(
               'By continuing, you agree to keep your account details secure.',
-              style: AppTheme.textStyle(12, color: AppColors.muted),
+              style: AppTheme.textStyle(
+                context,
+                12,
+                color: AppColors.of(context).muted,
+              ),
             ),
         ],
       ),

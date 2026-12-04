@@ -76,7 +76,11 @@ class _IngredientEditorState extends State<IngredientEditor> {
       Text(
         'Compatible: ${widget.ingredient.food.nutrition.units.map(unitLabel).join(', ')}.'
         '${widget.ingredient.food.nutrition.servingQuantity == null ? '' : ' Catalog serving: ${amountText(widget.ingredient.food.nutrition.servingQuantity!)} ${widget.ingredient.food.nutrition.servingUnit}.'}',
-        style: AppTheme.textStyle(11, color: AppColors.muted),
+        style: AppTheme.textStyle(
+          context,
+          11,
+          color: AppColors.of(context).muted,
+        ),
       ),
     ],
   );

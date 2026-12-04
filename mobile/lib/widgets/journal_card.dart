@@ -17,11 +17,13 @@ class JournalCard extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: Material(
-      color: selected ? AppColors.pale : AppColors.white,
+      color: selected
+          ? AppColors.of(context).pale
+          : AppColors.of(context).surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
         side: outlined
-            ? const BorderSide(color: AppColors.line)
+            ? BorderSide(color: AppColors.of(context).line)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,

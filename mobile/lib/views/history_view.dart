@@ -97,8 +97,9 @@ class _HistoryViewState extends State<HistoryView> {
                       ? monthLabel(history.month).toUpperCase()
                       : 'LOOK BACK, KEEP MOVING',
                   style: AppTheme.textStyle(
+                    context,
                     10,
-                    color: AppColors.blue,
+                    color: AppColors.of(context).blue,
                     weight: FontWeight.w600,
                   ),
                 ),
@@ -157,7 +158,11 @@ class _HistoryViewState extends State<HistoryView> {
                 ] else ...[
                   Text(
                     'Daily logs',
-                    style: AppTheme.textStyle(17, weight: FontWeight.w700),
+                    style: AppTheme.textStyle(
+                      context,
+                      17,
+                      weight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   for (final log in history.logs) ...[
@@ -170,7 +175,7 @@ class _HistoryViewState extends State<HistoryView> {
                             width: 60,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             decoration: BoxDecoration(
-                              color: AppColors.pale,
+                              color: AppColors.of(context).pale,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Column(
@@ -178,9 +183,10 @@ class _HistoryViewState extends State<HistoryView> {
                                 Text(
                                   '${log.date.day}',
                                   style: AppTheme.textStyle(
+                                    context,
                                     26,
                                     weight: FontWeight.w700,
-                                    color: AppColors.blue,
+                                    color: AppColors.of(context).blue,
                                   ),
                                 ),
                                 Text(
@@ -188,8 +194,9 @@ class _HistoryViewState extends State<HistoryView> {
                                       .substring(0, 3)
                                       .toUpperCase(),
                                   style: AppTheme.textStyle(
+                                    context,
                                     11,
-                                    color: AppColors.blue,
+                                    color: AppColors.of(context).blue,
                                   ),
                                 ),
                               ],
@@ -204,14 +211,16 @@ class _HistoryViewState extends State<HistoryView> {
                                   weekdayNames[log.date.weekday - 1]
                                       .toUpperCase(),
                                   style: AppTheme.textStyle(
+                                    context,
                                     11,
                                     weight: FontWeight.w600,
-                                    color: AppColors.muted,
+                                    color: AppColors.of(context).muted,
                                   ),
                                 ),
                                 Text(
                                   '${log.consumed.calories.round()} kcal',
                                   style: AppTheme.textStyle(
+                                    context,
                                     21,
                                     weight: FontWeight.w700,
                                   ),
@@ -244,8 +253,9 @@ class _HistoryViewState extends State<HistoryView> {
                                     ],
                                   ),
                                   style: AppTheme.textStyle(
+                                    context,
                                     11,
-                                    color: AppColors.muted,
+                                    color: AppColors.of(context).muted,
                                   ),
                                 ),
                               ],

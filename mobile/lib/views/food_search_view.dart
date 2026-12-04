@@ -246,14 +246,18 @@ class _FoodSearchViewState extends State<FoodSearchView> {
             if (_catalog.foods.isNotEmpty)
               Text(
                 'BEST MATCHES',
-                style: AppTheme.textStyle(11, color: AppColors.muted),
+                style: AppTheme.textStyle(
+                  context,
+                  11,
+                  color: AppColors.of(context).muted,
+                ),
               ),
             for (final food in _catalog.foods)
               Material(
-                color: AppColors.white,
+                color: AppColors.of(context).surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  side: const BorderSide(color: AppColors.line),
+                  side: BorderSide(color: AppColors.of(context).line),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -268,6 +272,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                           child: Text(
                             '${food.name}${food.brand == null || food.brand!.isEmpty ? '' : ' · ${food.brand}'}',
                             style: AppTheme.textStyle(
+                              context,
                               15,
                               weight: FontWeight.w600,
                             ),
@@ -278,7 +283,11 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                           '${amountTextFor(food.nutrition.nutrients.calories)} kcal / ${food.nutrition.basisLabel} · '
                           'P ${amountTextFor(food.nutrition.nutrients.protein)} · C ${amountTextFor(food.nutrition.nutrients.carbs)} · '
                           'F ${amountTextFor(food.nutrition.nutrients.fat)}',
-                          style: AppTheme.textStyle(12, color: AppColors.muted),
+                          style: AppTheme.textStyle(
+                            context,
+                            12,
+                            color: AppColors.of(context).muted,
+                          ),
                         ),
                       ],
                     ),
@@ -287,13 +296,21 @@ class _FoodSearchViewState extends State<FoodSearchView> {
               ),
             Text(
               'Search by food name or scan the barcode on a package.',
-              style: AppTheme.textStyle(13, color: AppColors.muted),
+              style: AppTheme.textStyle(
+                context,
+                13,
+                color: AppColors.of(context).muted,
+              ),
             ),
           ],
           if (_catalog.notice != null && _catalog.notice!.isNotEmpty)
             Text(
               _catalog.notice!,
-              style: AppTheme.textStyle(12, color: AppColors.muted),
+              style: AppTheme.textStyle(
+                context,
+                12,
+                color: AppColors.of(context).muted,
+              ),
             ),
         ],
       );

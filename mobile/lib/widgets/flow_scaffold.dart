@@ -38,6 +38,7 @@ class FlowScaffold extends StatelessWidget {
                       minimumSize: const Size(48, 18),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       textStyle: AppTheme.textStyle(
+                        context,
                         13,
                         weight: FontWeight.w600,
                       ),
@@ -48,9 +49,10 @@ class FlowScaffold extends StatelessWidget {
                 Text(
                   eyebrow,
                   style: AppTheme.textStyle(
+                    context,
                     11,
                     weight: FontWeight.w600,
-                    color: AppColors.blue,
+                    color: AppColors.of(context).blue,
                     height: 1.35,
                   ),
                 ),

@@ -70,14 +70,14 @@ class _MoveLogItemViewState extends State<MoveLogItemView> {
                 enabled: meal != current && !busy,
                 child: Material(
                   color: _destination == meal
-                      ? AppColors.pale
-                      : AppColors.white,
+                      ? AppColors.of(context).pale
+                      : AppColors.of(context).surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                     side: BorderSide(
                       color: _destination == meal
-                          ? AppColors.blue
-                          : AppColors.line,
+                          ? AppColors.of(context).blue
+                          : AppColors.of(context).line,
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -96,6 +96,7 @@ class _MoveLogItemViewState extends State<MoveLogItemView> {
                                 Text(
                                   meal,
                                   style: AppTheme.textStyle(
+                                    context,
                                     15,
                                     weight: FontWeight.w600,
                                   ),
@@ -110,8 +111,9 @@ class _MoveLogItemViewState extends State<MoveLogItemView> {
                                       ? 'Nothing logged yet'
                                       : '${widget.diary.log!.meal(meal).consumed.calories.round()} kcal logged',
                                   style: AppTheme.textStyle(
+                                    context,
                                     12,
-                                    color: AppColors.muted,
+                                    color: AppColors.of(context).muted,
                                   ),
                                 ),
                               ],
@@ -121,7 +123,7 @@ class _MoveLogItemViewState extends State<MoveLogItemView> {
                             _destination == meal
                                 ? Icons.radio_button_checked
                                 : Icons.radio_button_unchecked,
-                            color: AppColors.blue,
+                            color: AppColors.of(context).blue,
                             size: 20,
                           ),
                         ],

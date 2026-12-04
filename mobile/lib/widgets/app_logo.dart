@@ -62,9 +62,12 @@ class AppLogo extends StatelessWidget {
                   'Fitmaxxer',
                   textAlign: TextAlign.center,
                   style: AppTheme.textStyle(
+                    context,
                     30,
                     weight: FontWeight.w700,
-                    color: AppColors.gradientStart,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.of(context).blue
+                        : AppColors.gradientStart,
                     height: 1.2,
                   ).copyWith(letterSpacing: -0.9),
                 ),

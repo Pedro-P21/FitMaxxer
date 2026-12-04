@@ -19,8 +19,8 @@ class AppSelectField extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 74),
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     decoration: BoxDecoration(
-      color: AppColors.white,
-      border: Border.all(color: AppColors.line),
+      color: AppColors.of(context).surface,
+      border: Border.all(color: AppColors.of(context).line),
       borderRadius: BorderRadius.circular(AppTheme.componentRadius),
     ),
     child: Column(
@@ -29,9 +29,10 @@ class AppSelectField extends StatelessWidget {
         Text(
           label,
           style: AppTheme.textStyle(
+            context,
             11,
             weight: FontWeight.w500,
-            color: AppColors.muted,
+            color: AppColors.of(context).muted,
           ),
         ),
         DropdownButtonHideUnderline(
@@ -40,18 +41,18 @@ class AppSelectField extends StatelessWidget {
             isExpanded: true,
             isDense: true,
             borderRadius: BorderRadius.circular(22),
-            dropdownColor: AppColors.white,
+            dropdownColor: AppColors.of(context).surface,
             elevation: 4,
             menuMaxHeight: 320,
-            icon: const Icon(
+            icon: Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: AppColors.blue,
+              color: AppColors.of(context).blue,
             ),
             selectedItemBuilder: (_) => [
               for (final text in options.values)
                 Align(alignment: Alignment.centerLeft, child: Text(text)),
             ],
-            style: AppTheme.textStyle(16, weight: FontWeight.w500),
+            style: AppTheme.textStyle(context, 16, weight: FontWeight.w500),
             items: options.entries
                 .map(
                   (e) => DropdownMenuItem(
@@ -63,7 +64,7 @@ class AppSelectField extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: e.key == value
-                            ? AppColors.pale
+                            ? AppColors.of(context).pale
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -73,22 +74,23 @@ class AppSelectField extends StatelessWidget {
                             child: Text(
                               e.value,
                               style: AppTheme.textStyle(
+                                context,
                                 15,
                                 weight: e.key == value
                                     ? FontWeight.w600
                                     : FontWeight.w400,
                                 color: e.key == value
-                                    ? AppColors.blue
-                                    : AppColors.ink,
+                                    ? AppColors.of(context).blue
+                                    : AppColors.of(context).ink,
                               ),
                             ),
                           ),
                           if (e.key == value) ...[
                             const SizedBox(width: 8),
-                            const Icon(
+                            Icon(
                               Icons.check_rounded,
                               size: 18,
-                              color: AppColors.blue,
+                              color: AppColors.of(context).blue,
                             ),
                           ],
                         ],

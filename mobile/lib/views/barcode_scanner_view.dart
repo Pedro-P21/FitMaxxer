@@ -98,7 +98,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView>
                 controller: _controller,
                 onDetect: _onDetect,
                 errorBuilder: (context, error) => ColoredBox(
-                  color: AppColors.background,
+                  color: AppColors.of(context).background,
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),

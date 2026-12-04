@@ -51,8 +51,8 @@ class DeleteLogItemView extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.white,
-                border: Border.all(color: AppColors.line),
+                color: AppColors.of(context).surface,
+                border: Border.all(color: AppColors.of(context).line),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
@@ -60,11 +60,19 @@ class DeleteLogItemView extends StatelessWidget {
                 children: [
                   Text(
                     item.name,
-                    style: AppTheme.textStyle(15, weight: FontWeight.w600),
+                    style: AppTheme.textStyle(
+                      context,
+                      15,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                   Text(
                     '${item.portion} · ${item.consumed?.calories.round() ?? '—'} kcal · ${diary.log?.mealFor(item.id) ?? ''}',
-                    style: AppTheme.textStyle(12, color: AppColors.muted),
+                    style: AppTheme.textStyle(
+                      context,
+                      12,
+                      color: AppColors.of(context).muted,
+                    ),
                   ),
                 ],
               ),

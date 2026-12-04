@@ -67,7 +67,11 @@ class _CopyMealViewState extends State<CopyMealView> {
               children: [
                 Text(
                   '${widget.meal.type} · ${dayLabel(widget.source.date)}',
-                  style: AppTheme.textStyle(16, weight: FontWeight.w600),
+                  style: AppTheme.textStyle(
+                    context,
+                    16,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -76,7 +80,11 @@ class _CopyMealViewState extends State<CopyMealView> {
                 for (final item in widget.meal.items)
                   Text(
                     '${item.name} · ${item.portion}',
-                    style: AppTheme.textStyle(12, color: AppColors.muted),
+                    style: AppTheme.textStyle(
+                      context,
+                      12,
+                      color: AppColors.of(context).muted,
+                    ),
                   ),
               ],
             ),
@@ -104,6 +112,7 @@ class _CopyMealViewState extends State<CopyMealView> {
                           Text(
                             type,
                             style: AppTheme.textStyle(
+                              context,
                               16,
                               weight: FontWeight.w600,
                             ),
@@ -111,8 +120,9 @@ class _CopyMealViewState extends State<CopyMealView> {
                           Text(
                             'Append copied items',
                             style: AppTheme.textStyle(
+                              context,
                               12,
-                              color: AppColors.muted,
+                              color: AppColors.of(context).muted,
                             ),
                           ),
                         ],
@@ -122,7 +132,7 @@ class _CopyMealViewState extends State<CopyMealView> {
                       _destination == type
                           ? Icons.radio_button_checked
                           : Icons.radio_button_off,
-                      color: AppColors.blue,
+                      color: AppColors.of(context).blue,
                       size: 20,
                     ),
                   ],

@@ -39,6 +39,7 @@ dependencies:
   flutter_svg: ^2.4.0
   mobile_scanner: ^7.5.0
   material_ui: 1.0.0
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:

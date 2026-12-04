@@ -19,7 +19,7 @@ class NutritionCard extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: AppColors.of(context).surface,
       borderRadius: BorderRadius.circular(24),
     ),
     child: Column(
@@ -28,18 +28,20 @@ class NutritionCard extends StatelessWidget {
         Text(
           label,
           style: AppTheme.textStyle(
+            context,
             10,
             weight: FontWeight.w500,
-            color: AppColors.muted,
+            color: AppColors.of(context).muted,
           ),
         ),
         const SizedBox(height: 14),
         Text(
           '${nutrients?.calories.round() ?? '—'} kcal',
           style: AppTheme.textStyle(
+            context,
             36,
             weight: FontWeight.w700,
-            color: AppColors.blue,
+            color: AppColors.of(context).blue,
             height: 1.2,
           ),
         ),
@@ -62,11 +64,19 @@ class NutritionCard extends StatelessWidget {
                           : precise
                           ? amountText(e.value!)
                           : e.value!.round()} g',
-                      style: AppTheme.textStyle(18, weight: FontWeight.w700),
+                      style: AppTheme.textStyle(
+                        context,
+                        18,
+                        weight: FontWeight.w700,
+                      ),
                     ),
                     Text(
                       e.key,
-                      style: AppTheme.textStyle(11, color: AppColors.muted),
+                      style: AppTheme.textStyle(
+                        context,
+                        11,
+                        color: AppColors.of(context).muted,
+                      ),
                     ),
                   ],
                 ),
@@ -96,12 +106,12 @@ class InlineNotice extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: error
-            ? AppColors.pale
+            ? AppColors.of(context).pale
             : warning
-            ? AppColors.warningBackground
+            ? AppColors.of(context).warningBackground
             : success
-            ? AppColors.successBackground
-            : AppColors.pale,
+            ? AppColors.of(context).successBackground
+            : AppColors.of(context).pale,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -111,10 +121,10 @@ class InlineNotice extends StatelessWidget {
               warning ? Icons.warning_amber_rounded : Icons.check,
               size: 16,
               color: warning
-                  ? AppColors.warning
+                  ? AppColors.of(context).warning
                   : success
-                  ? AppColors.success
-                  : AppColors.blue,
+                  ? AppColors.of(context).success
+                  : AppColors.of(context).blue,
             ),
             const SizedBox(width: 6),
           ],
@@ -122,15 +132,16 @@ class InlineNotice extends StatelessWidget {
             child: Text(
               message,
               style: AppTheme.textStyle(
+                context,
                 13,
                 weight: FontWeight.w500,
                 color: error
-                    ? AppColors.destructive
+                    ? AppColors.of(context).destructive
                     : warning
-                    ? AppColors.warning
+                    ? AppColors.of(context).warning
                     : success
-                    ? AppColors.success
-                    : AppColors.blue,
+                    ? AppColors.of(context).success
+                    : AppColors.of(context).blue,
               ),
             ),
           ),

@@ -25,13 +25,15 @@ class AppButton extends StatelessWidget {
     final primary = variant == AppButtonVariant.primary;
     final foreground = switch (variant) {
       AppButtonVariant.primary => AppColors.white,
-      AppButtonVariant.secondary => AppColors.blue,
-      AppButtonVariant.destructive => AppColors.destructive,
+      AppButtonVariant.secondary => AppColors.of(context).blue,
+      AppButtonVariant.destructive => AppColors.of(context).destructive,
     };
     final background = switch (variant) {
       AppButtonVariant.primary => null,
-      AppButtonVariant.secondary => AppColors.pale,
-      AppButtonVariant.destructive => AppColors.destructiveBackground,
+      AppButtonVariant.secondary => AppColors.of(context).pale,
+      AppButtonVariant.destructive => AppColors.of(
+        context,
+      ).destructiveBackground,
     };
     final enabled = onPressed != null && !isLoading;
     final radius = BorderRadius.circular(AppTheme.componentRadius);
@@ -57,6 +59,7 @@ class AppButton extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: radius),
               textStyle: AppTheme.textStyle(
+                context,
                 primary ? 16 : 15,
                 weight: FontWeight.w600,
                 color: foreground,

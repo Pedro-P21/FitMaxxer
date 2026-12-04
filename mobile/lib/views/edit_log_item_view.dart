@@ -121,8 +121,8 @@ class _EditLogItemViewState extends State<EditLogItemView> {
                       ),
                       constraints: const BoxConstraints(minHeight: 74),
                       decoration: BoxDecoration(
-                        color: AppColors.white,
-                        border: Border.all(color: AppColors.line),
+                        color: AppColors.of(context).surface,
+                        border: Border.all(color: AppColors.of(context).line),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Column(
@@ -131,13 +131,15 @@ class _EditLogItemViewState extends State<EditLogItemView> {
                           Text(
                             'Unit',
                             style: AppTheme.textStyle(
+                              context,
                               11,
-                              color: AppColors.muted,
+                              color: AppColors.of(context).muted,
                             ),
                           ),
                           Text(
                             unitLabel(current.unit),
                             style: AppTheme.textStyle(
+                              context,
                               16,
                               weight: FontWeight.w500,
                             ),
@@ -159,7 +161,11 @@ class _EditLogItemViewState extends State<EditLogItemView> {
               if (dirty)
                 Text(
                   'Save the quantity before moving this item.',
-                  style: AppTheme.textStyle(12, color: AppColors.muted),
+                  style: AppTheme.textStyle(
+                    context,
+                    12,
+                    color: AppColors.of(context).muted,
+                  ),
                 ),
               AppButton(
                 label: 'Move to another meal',

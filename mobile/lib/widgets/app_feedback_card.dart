@@ -18,7 +18,7 @@ class AppFeedbackCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 62),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.pale,
+        color: AppColors.of(context).pale,
         borderRadius: BorderRadius.circular(AppTheme.componentRadius),
       ),
       child: Column(
@@ -29,13 +29,14 @@ class AppFeedbackCard extends StatelessWidget {
           Text(
             title,
             style: AppTheme.textStyle(
+              context,
               13,
               weight: FontWeight.w600,
-              color: AppColors.blue,
+              color: AppColors.of(context).blue,
             ),
           ),
           const SizedBox(height: 3),
-          Text(detail, style: AppTheme.textStyle(11)),
+          Text(detail, style: AppTheme.textStyle(context, 11)),
         ],
       ),
     ),

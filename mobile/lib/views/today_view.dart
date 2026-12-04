@@ -129,9 +129,10 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                     Text(
                       _dateLabel(_diary.log?.date ?? DateTime.now()),
                       style: AppTheme.textStyle(
+                        context,
                         10,
                         weight: FontWeight.w600,
-                        color: AppColors.blue,
+                        color: AppColors.of(context).blue,
                       ),
                     ),
                     Row(
@@ -155,7 +156,7 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                       Container(
                         padding: const EdgeInsets.all(28),
                         decoration: BoxDecoration(
-                          color: AppColors.white,
+                          color: AppColors.of(context).surface,
                           borderRadius: BorderRadius.circular(24),
                         ),
                         child: Column(
@@ -257,6 +258,7 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                             child: Text(
                               '${log.consumed.calories.round()}',
                               style: AppTheme.textStyle(
+                                context,
                                 42,
                                 weight: FontWeight.w700,
                                 color: AppColors.white,
@@ -268,6 +270,7 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                             'of ${log.targets.calories.round()} kcal consumed',
                             textAlign: TextAlign.center,
                             style: AppTheme.textStyle(
+                              context,
                               11,
                               weight: FontWeight.w500,
                               color: AppColors.white,
@@ -278,6 +281,7 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                             '${log.remaining.calories.abs().round()} ${log.remaining.calories < 0 ? 'over target' : 'kcal remaining'}',
                             textAlign: TextAlign.center,
                             style: AppTheme.textStyle(
+                              context,
                               12,
                               weight: FontWeight.w600,
                               color: AppColors.white,
@@ -342,18 +346,22 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
             Expanded(
               child: Text(
                 'Your meals',
-                style: AppTheme.textStyle(16, weight: FontWeight.w700),
+                style: AppTheme.textStyle(context, 16, weight: FontWeight.w700),
               ),
             ),
             Text(
               count == 0 ? '0 items' : 'Meal diary',
-              style: AppTheme.textStyle(11, color: AppColors.muted),
+              style: AppTheme.textStyle(
+                context,
+                11,
+                color: AppColors.of(context).muted,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 10),
         Material(
-          color: AppColors.white,
+          color: AppColors.of(context).surface,
           borderRadius: BorderRadius.circular(22),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -373,29 +381,39 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
   ) => Container(
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: AppColors.of(context).surface,
       borderRadius: BorderRadius.circular(18),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(name, style: AppTheme.textStyle(11, color: AppColors.muted)),
+        Text(
+          name,
+          style: AppTheme.textStyle(
+            context,
+            11,
+            color: AppColors.of(context).muted,
+          ),
+        ),
         Text(
           '${consumed.round()} / ${target.round()} g',
-          style: AppTheme.textStyle(13, weight: FontWeight.w700),
+          style: AppTheme.textStyle(context, 13, weight: FontWeight.w700),
         ),
         Text(
           '${remaining.abs().round()} g ${remaining < 0 ? 'over' : 'left'}',
           style: AppTheme.textStyle(
+            context,
             10,
-            color: remaining < 0 ? AppColors.destructive : AppColors.blue,
+            color: remaining < 0
+                ? AppColors.of(context).destructive
+                : AppColors.of(context).blue,
           ),
         ),
         const SizedBox(height: 3),
         LinearProgressIndicator(
           minHeight: 3,
           color: progressColor,
-          backgroundColor: AppColors.pale,
+          backgroundColor: AppColors.of(context).pale,
           value: target <= 0 ? 0 : (consumed / target).clamp(0, 1),
         ),
       ],
@@ -425,7 +443,7 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
               return false;
             },
             child: ColoredBox(
-              color: AppColors.white,
+              color: AppColors.of(context).surface,
               child: Row(
                 key: ValueKey('meal-header-${meal.type}'),
                 children: [
@@ -436,6 +454,7 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                         Text(
                           meal.type,
                           style: AppTheme.textStyle(
+                            context,
                             13,
                             weight: FontWeight.w600,
                           ),
@@ -444,8 +463,9 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                           Text(
                             'Nothing logged yet',
                             style: AppTheme.textStyle(
+                              context,
                               10,
-                              color: AppColors.muted,
+                              color: AppColors.of(context).muted,
                             ),
                           )
                         else if (meal.items.length == 1)
@@ -461,8 +481,9 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                               child: Text(
                                 meal.items.single.name,
                                 style: AppTheme.textStyle(
+                                  context,
                                   10,
-                                  color: AppColors.muted,
+                                  color: AppColors.of(context).muted,
                                 ),
                               ),
                             ),
@@ -486,8 +507,9 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                               child: Text(
                                 'Show logged items',
                                 style: AppTheme.textStyle(
+                                  context,
                                   10,
-                                  color: AppColors.muted,
+                                  color: AppColors.of(context).muted,
                                 ),
                               ),
                             ),
@@ -500,18 +522,19 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                     child: TextButton(
                       onPressed: _diary.busy ? null : () => _search(meal.type),
                       child: meal.items.isEmpty
-                          ? const Icon(
+                          ? Icon(
                               Icons.add,
                               size: 18,
-                              color: AppColors.blue,
+                              color: AppColors.of(context).blue,
                             )
                           : Text(
                               '${meal.consumed.calories.round()}',
                               key: ValueKey('meal-total-${meal.type}'),
                               style: AppTheme.textStyle(
+                                context,
                                 13,
                                 weight: FontWeight.w600,
-                                color: AppColors.blue,
+                                color: AppColors.of(context).blue,
                               ),
                             ),
                     ),
@@ -533,16 +556,21 @@ class _TodayViewState extends State<TodayView> with WidgetsBindingObserver {
                       Expanded(
                         child: Text(
                           '${item.name} · ${item.portion}',
-                          style: AppTheme.textStyle(10, color: AppColors.muted),
+                          style: AppTheme.textStyle(
+                            context,
+                            10,
+                            color: AppColors.of(context).muted,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Text(
                         '${item.consumed?.calories.round() ?? '—'}',
                         style: AppTheme.textStyle(
+                          context,
                           13,
                           weight: FontWeight.w600,
-                          color: AppColors.blue,
+                          color: AppColors.of(context).blue,
                         ),
                       ),
                     ],

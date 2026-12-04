@@ -275,8 +275,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                   Text(
                     'These details help estimate your energy needs. You can change them later.',
                     style: AppTheme.textStyle(
+                      context,
                       12,
-                      color: AppColors.muted,
+                      color: AppColors.of(context).muted,
                       height: 1.35,
                     ),
                   ),
@@ -327,10 +328,16 @@ class _OnboardingViewState extends State<OnboardingView> {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       child: Material(
-        color: selected ? AppColors.pale : AppColors.white,
+        color: selected
+            ? AppColors.of(context).pale
+            : AppColors.of(context).surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: selected ? AppColors.blue : AppColors.line),
+          side: BorderSide(
+            color: selected
+                ? AppColors.of(context).blue
+                : AppColors.of(context).line,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -346,6 +353,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                       Text(
                         goal.label,
                         style: AppTheme.textStyle(
+                          context,
                           15,
                           weight: FontWeight.w600,
                           height: 1.35,
@@ -355,8 +363,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                       Text(
                         goal.description,
                         style: AppTheme.textStyle(
+                          context,
                           12,
-                          color: AppColors.muted,
+                          color: AppColors.of(context).muted,
                           height: 1.35,
                         ),
                       ),
@@ -369,7 +378,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
                   size: 24,
-                  color: AppColors.blue,
+                  color: AppColors.of(context).blue,
                 ),
               ],
             ),
@@ -396,6 +405,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             Text(
               '${draft.goal.label.toUpperCase()} TARGET',
               style: AppTheme.textStyle(
+                context,
                 11,
                 weight: FontWeight.w600,
                 color: AppColors.white,
@@ -404,6 +414,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             Text(
               '${p.calories}',
               style: AppTheme.textStyle(
+                context,
                 52,
                 weight: FontWeight.w700,
                 color: AppColors.white,
@@ -413,6 +424,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             Text(
               'calories per day',
               style: AppTheme.textStyle(
+                context,
                 15,
                 weight: FontWeight.w500,
                 color: AppColors.white,
@@ -434,7 +446,7 @@ class _OnboardingViewState extends State<OnboardingView> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: AppColors.of(context).surface,
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: Column(
@@ -443,9 +455,10 @@ class _OnboardingViewState extends State<OnboardingView> {
                     Text(
                       '${entry.value} g',
                       style: AppTheme.textStyle(
+                        context,
                         21,
                         weight: FontWeight.w700,
-                        color: AppColors.blue,
+                        color: AppColors.of(context).blue,
                       ),
                     ),
                     Text(
@@ -468,7 +481,12 @@ class _OnboardingViewState extends State<OnboardingView> {
         'Estimated maintenance: ${p.maintenance} kcal\n'
         'Goal adjustment: ${offset > 0 ? '+' : ''}$offset kcal\n'
         'Method: Mifflin–St Jeor',
-        style: AppTheme.textStyle(13, color: AppColors.muted, height: 1.35),
+        style: AppTheme.textStyle(
+          context,
+          13,
+          color: AppColors.of(context).muted,
+          height: 1.35,
+        ),
       ),
     ];
   }

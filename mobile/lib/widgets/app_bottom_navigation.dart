@@ -17,7 +17,7 @@ class AppBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     child: Container(
-      color: AppColors.white,
+      color: AppColors.of(context).surface,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
       child: Row(
         children: [
@@ -31,7 +31,9 @@ class AppBottomNavigation extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: tab == selected ? AppColors.pale : AppColors.white,
+                      color: tab == selected
+                          ? AppColors.of(context).pale
+                          : AppColors.of(context).surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -42,7 +44,9 @@ class AppBottomNavigation extends StatelessWidget {
                           width: 24,
                           height: 24,
                           colorFilter: ColorFilter.mode(
-                            tab == selected ? AppColors.blue : AppColors.muted,
+                            tab == selected
+                                ? AppColors.of(context).blue
+                                : AppColors.of(context).muted,
                             BlendMode.srcIn,
                           ),
                         ),
@@ -50,11 +54,12 @@ class AppBottomNavigation extends StatelessWidget {
                         Text(
                           tab,
                           style: AppTheme.textStyle(
+                            context,
                             10,
                             weight: FontWeight.w600,
                             color: tab == selected
-                                ? AppColors.blue
-                                : AppColors.muted,
+                                ? AppColors.of(context).blue
+                                : AppColors.of(context).muted,
                           ),
                         ),
                       ],

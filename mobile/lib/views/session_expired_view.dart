@@ -49,6 +49,7 @@ class SessionExpiredView extends StatelessWidget {
                     '↻',
                     textAlign: TextAlign.center,
                     style: AppTheme.textStyle(
+                      context,
                       52,
                       weight: FontWeight.w700,
                       color: AppColors.white,
@@ -64,6 +65,7 @@ class SessionExpiredView extends StatelessWidget {
                     'Your diary is safe',
                     textAlign: TextAlign.center,
                     style: AppTheme.textStyle(
+                      context,
                       13,
                       weight: FontWeight.w500,
                       color: AppColors.white,

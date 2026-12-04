@@ -102,7 +102,11 @@ class _FoodDetailsViewState extends State<FoodDetailsView> {
                 'P ${amountText(widget.food.nutrition.nutrients.protein)} g · '
                 'C ${amountText(widget.food.nutrition.nutrients.carbs)} g · '
                 'F ${amountText(widget.food.nutrition.nutrients.fat)} g',
-                style: AppTheme.textStyle(12, color: AppColors.muted),
+                style: AppTheme.textStyle(
+                  context,
+                  12,
+                  color: AppColors.of(context).muted,
+                ),
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,7 +147,11 @@ class _FoodDetailsViewState extends State<FoodDetailsView> {
               if (nutrition != null && multiplier == 100)
                 Text(
                   '${_quantity.text} × 100 ${unitLabel(apiUnit, short: true)} = ${amountText(amount)} ${unitLabel(apiUnit, short: true)} · fractions welcome',
-                  style: AppTheme.textStyle(12, color: AppColors.blue),
+                  style: AppTheme.textStyle(
+                    context,
+                    12,
+                    color: AppColors.of(context).blue,
+                  ),
                 ),
               AppSelectField(
                 label: 'Add to meal',
@@ -154,7 +162,11 @@ class _FoodDetailsViewState extends State<FoodDetailsView> {
               Text(
                 'Compatible units: ${widget.food.nutrition.units.map((u) => unitLabel(u)).join(', ')}.'
                 '${widget.food.nutrition.units.contains('SERVING') && widget.food.nutrition.servingQuantity != null ? ' Catalog serving: ${amountText(widget.food.nutrition.servingQuantity!)} ${widget.food.nutrition.servingUnit}.' : ''}',
-                style: AppTheme.textStyle(12, color: AppColors.muted),
+                style: AppTheme.textStyle(
+                  context,
+                  12,
+                  color: AppColors.of(context).muted,
+                ),
               ),
               if (widget.diary.error != null)
                 InlineNotice(widget.diary.error!, error: true),

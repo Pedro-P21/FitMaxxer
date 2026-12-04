@@ -105,8 +105,9 @@ class _RecipesViewState extends State<RecipesView> {
                 Text(
                   'YOUR RECIPES',
                   style: AppTheme.textStyle(
+                    context,
                     10,
-                    color: AppColors.blue,
+                    color: AppColors.of(context).blue,
                     weight: FontWeight.w600,
                   ),
                 ),
@@ -154,6 +155,7 @@ class _RecipesViewState extends State<RecipesView> {
                           Text(
                             recipe.name,
                             style: AppTheme.textStyle(
+                              context,
                               20,
                               weight: FontWeight.w700,
                             ),
@@ -163,16 +165,18 @@ class _RecipesViewState extends State<RecipesView> {
                           Text(
                             '${amountText(recipe.perServing.calories)} kcal / serving',
                             style: AppTheme.textStyle(
+                              context,
                               20,
                               weight: FontWeight.w700,
-                              color: AppColors.blue,
+                              color: AppColors.of(context).blue,
                             ),
                           ),
                           Text(
                             'P ${amountText(recipe.perServing.protein)} g · C ${amountText(recipe.perServing.carbs)} g · F ${amountText(recipe.perServing.fat)} g',
                             style: AppTheme.textStyle(
+                              context,
                               12,
-                              color: AppColors.muted,
+                              color: AppColors.of(context).muted,
                             ),
                           ),
                           TextButton(

@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_bottom_navigation.dart';
 import '../widgets/app_button.dart';
+import '../widgets/appearance_switch.dart';
 import '../widgets/nutrition_card.dart';
 import 'profile_edit_view.dart';
 
@@ -102,7 +103,7 @@ class _ProfileViewState extends State<ProfileView> {
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: AppColors.of(context).surface,
       borderRadius: BorderRadius.circular(22),
     ),
     child: Column(
@@ -132,8 +133,9 @@ class _ProfileViewState extends State<ProfileView> {
             Text(
               'KEEP IT PERSONAL',
               style: AppTheme.textStyle(
+                context,
                 10,
-                color: AppColors.blue,
+                color: AppColors.of(context).blue,
                 weight: FontWeight.w600,
               ),
             ),
@@ -156,14 +158,22 @@ class _ProfileViewState extends State<ProfileView> {
               if (p.userId != null) ...[
                 Text(
                   '@${p.userId}',
-                  style: AppTheme.textStyle(20, weight: FontWeight.w700),
+                  style: AppTheme.textStyle(
+                    context,
+                    20,
+                    weight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
               _card([
                 Text(
                   'Your baseline',
-                  style: AppTheme.textStyle(16, weight: FontWeight.w700),
+                  style: AppTheme.textStyle(
+                    context,
+                    16,
+                    weight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -194,15 +204,20 @@ class _ProfileViewState extends State<ProfileView> {
                 Text(
                   '${p.calories} kcal / day',
                   style: AppTheme.textStyle(
+                    context,
                     26,
-                    color: AppColors.blue,
+                    color: AppColors.of(context).blue,
                     weight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Protein ${p.protein} g · Carbs ${p.carbs} g · Fat ${p.fat} g',
-                  style: AppTheme.textStyle(12, color: AppColors.muted),
+                  style: AppTheme.textStyle(
+                    context,
+                    12,
+                    color: AppColors.of(context).muted,
+                  ),
                 ),
                 TextButton(
                   onPressed: _loading || _loggingOut ? null : () => _edit(true),
@@ -211,6 +226,8 @@ class _ProfileViewState extends State<ProfileView> {
               ]),
               const SizedBox(height: 14),
             ],
+            const AppearanceSwitch(),
+            const SizedBox(height: 14),
             AppButton(
               label: 'Log out',
               variant: AppButtonVariant.secondary,

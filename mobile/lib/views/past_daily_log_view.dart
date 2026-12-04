@@ -48,15 +48,20 @@ class PastDailyLogView extends StatelessWidget {
               Text(
                 '${log.consumed.calories.round()} kcal',
                 style: AppTheme.textStyle(
+                  context,
                   30,
                   weight: FontWeight.w700,
-                  color: AppColors.blue,
+                  color: AppColors.of(context).blue,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 'Protein ${amountText(log.consumed.protein)} g · Carbs ${amountText(log.consumed.carbs)} g · Fat ${amountText(log.consumed.fat)} g',
-                style: AppTheme.textStyle(12, color: AppColors.muted),
+                style: AppTheme.textStyle(
+                  context,
+                  12,
+                  color: AppColors.of(context).muted,
+                ),
               ),
             ],
           ),
@@ -73,6 +78,7 @@ class PastDailyLogView extends StatelessWidget {
                         child: Text(
                           type,
                           style: AppTheme.textStyle(
+                            context,
                             17,
                             weight: FontWeight.w700,
                           ),
@@ -81,19 +87,24 @@ class PastDailyLogView extends StatelessWidget {
                       Text(
                         '${log.meal(type).consumed.calories.round()} kcal',
                         style: AppTheme.textStyle(
+                          context,
                           14,
                           weight: FontWeight.w600,
-                          color: AppColors.blue,
+                          color: AppColors.of(context).blue,
                         ),
                       ),
                     ],
                   ),
                   for (final item in log.meal(type).items) ...[
                     const SizedBox(height: 8),
-                    Text(item.name, style: AppTheme.textStyle(15)),
+                    Text(item.name, style: AppTheme.textStyle(context, 15)),
                     Text(
                       '${item.portion} · ${_macros(item.consumed)}',
-                      style: AppTheme.textStyle(12, color: AppColors.muted),
+                      style: AppTheme.textStyle(
+                        context,
+                        12,
+                        color: AppColors.of(context).muted,
+                      ),
                     ),
                   ],
                   TextButton(
@@ -111,7 +122,11 @@ class PastDailyLogView extends StatelessWidget {
               children: [
                 Text(
                   empty.join(' & '),
-                  style: AppTheme.textStyle(15, weight: FontWeight.w600),
+                  style: AppTheme.textStyle(
+                    context,
+                    15,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 const Text('No entries · empty meals can’t be copied'),
               ],

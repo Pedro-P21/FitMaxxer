@@ -102,14 +102,14 @@ class _AppTextFieldState extends State<AppTextField> {
             constraints: const BoxConstraints(minHeight: 74),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: AppColors.of(context).surface,
               borderRadius: BorderRadius.circular(AppTheme.componentRadius),
               border: Border.all(
                 color: field.hasError
-                    ? AppColors.destructive
+                    ? AppColors.of(context).destructive
                     : _focusNode.hasFocus
-                    ? AppColors.blue
-                    : AppColors.line,
+                    ? AppColors.of(context).blue
+                    : AppColors.of(context).line,
               ),
             ),
             child: child,
@@ -121,9 +121,10 @@ class _AppTextFieldState extends State<AppTextField> {
               Text(
                 widget.label,
                 style: AppTheme.textStyle(
+                  context,
                   11,
                   weight: FontWeight.w500,
-                  color: AppColors.muted,
+                  color: AppColors.of(context).muted,
                 ),
               ),
               const SizedBox(height: 3),
@@ -145,7 +146,11 @@ class _AppTextFieldState extends State<AppTextField> {
                     widget.onChanged?.call(value);
                   },
                   onSubmitted: widget.onFieldSubmitted,
-                  style: AppTheme.textStyle(16, weight: FontWeight.w500),
+                  style: AppTheme.textStyle(
+                    context,
+                    16,
+                    weight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration(
                     hintText: widget.hintText,
                     isDense: true,
@@ -166,7 +171,11 @@ class _AppTextFieldState extends State<AppTextField> {
             liveRegion: true,
             child: Text(
               field.errorText!,
-              style: AppTheme.textStyle(12, color: AppColors.destructive),
+              style: AppTheme.textStyle(
+                context,
+                12,
+                color: AppColors.of(context).destructive,
+              ),
             ),
           ),
         ],
