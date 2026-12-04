@@ -15,9 +15,25 @@ package "User Authentication Aggregate" {
     class Password <<Value Object>> {}
 }
 
+
+package "Refresh Session Aggregate" {
+    class RefreshSession <<Entity Root>> {}
+    class RefreshCredential <<Entity>> {}
+    class RefreshTokenHash <<Value Object>> {}
+}
+
 User "1" *-- "1" UserId
 User "1" *-- "1" Email
 User "1" *-- "1" Password
+
+RefreshSession "0..*" --> "1" UserId : "owner identity"
+RefreshSession "1" *-- "1..*" RefreshCredential
+RefreshCredential "1" *-- "1" RefreshTokenHash
+
+note bottom of RefreshSession
+  One session per login, owned by the account's UserId.
+  Owns credential history; credentials have no back-reference.
+end note
 
 @enduml
 
