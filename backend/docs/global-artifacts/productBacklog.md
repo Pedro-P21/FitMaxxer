@@ -30,13 +30,14 @@ As a User, I want to be able to edit or delete items I previously logged in a me
 ## US010. Meal Duplication
 As a User, I want to be able to copy a meal from a previous day into my current day, so that I can save time logging repetitive meals (like breakfast or snacks).
 
+## US011. Barcode Scanning
+As a User, I want to be able to scan a barcode to log food items quickly.
+
 ----
 ## PHASE 2
 
 ## US007. Progress and Trend Tracking
 As a User, I want to be able to see a progress trend showcasing changes over time, so that I can evaluate if my nutrition plan is working.
-## US011. Barcode Scanning
-As a User, I want to be able to scan a barcode to log food items quickly.
 
 ## US012. Flexible quantity logging 
 As a User, I want to be able to log food in custom quantities not only in portion scaling factors.
